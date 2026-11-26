@@ -72,6 +72,17 @@
       background: radial-gradient(circle at 50% 30%, #4a000b 0%, #170306 50%, #080204 100%);
     }
 
+
+    /* No flash of default content: hero photo + text stay hidden until config loads */
+    #person-img, #hero-tagline, #hero-subtext, #bg-hero-title, #nav-brand-name {
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    body.cfg-ready #person-img, body.cfg-ready #hero-tagline, body.cfg-ready #hero-subtext,
+    body.cfg-ready #bg-hero-title, body.cfg-ready #nav-brand-name {
+      opacity: 1;
+    }
+
     .giant-text {
       font-family: 'Playfair Display', serif;
       font-weight: 900;
@@ -214,7 +225,7 @@
             <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0d0608] via-[#0d0608]/70 to-transparent pointer-events-none"></div>
 
             <!-- Second photo card -->
-            <img src="https://mostaf3m.web.app/photo2.jpg" alt="مصطفى العمروسي" class="absolute bottom-16 -left-2 sm:-left-5 w-20 sm:w-28 lg:w-32 rounded-xl border-4 border-white/90 shadow-2xl -rotate-6 pointer-events-none select-none">
+            <img id="photo2-card-img" src="https://mostaf3m.web.app/photo2.jpg" alt="مصطفى العمروسي" class="absolute bottom-16 -left-2 sm:-left-5 w-20 sm:w-28 lg:w-32 rounded-xl border-4 border-white/90 shadow-2xl -rotate-6 pointer-events-none select-none">
 
             <div class="absolute bottom-2 text-center pointer-events-none">
               <h1 id="bg-hero-title" class="giant-text uppercase tracking-tighter">
@@ -364,6 +375,10 @@
           <label class="block text-xs font-bold text-gray-300 mb-1">صورة شخصية جديدة (رفع ملف)</label>
           <input type="file" id="edit-avatar-file" accept="image/*" class="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-xs text-white">
         </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-300 mb-1">الصورة التانية (الكارت الصغير جنب الرئيسية)</label>
+          <input type="file" id="edit-photo2-file" accept="image/*" class="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-xs text-white">
+        </div>
 
         <div>
           <label class="block text-xs font-bold text-gray-300 mb-1">عناصر الشريط الإخباري المتحرك (افصل بينها بـ •)</label>
@@ -452,6 +467,7 @@
       subtext: "تطوير تطبيقات الويب، أتمتة البوتات، وتصميم الواجهات العصرية بأسلوب فخم وأداء عالي.",
       marquee: "تطوير الويب • الأتمتة • تصميم الواجهات • بوتات تليجرام • Full-Stack • Python Automation",
       avatar: "",
+      photo2: "https://mostaf3m.web.app/photo2.jpg",
       socials: {
         wa: "",
         tg: "https://t.me/",
@@ -463,6 +479,29 @@
     };
 
     let appData = JSON.parse(JSON.stringify(defaultData));
+
+    // Reveal hero content only once real (or cached) config is applied
+    let cfgRevealed = false;
+    function revealContent() {
+      if (cfgRevealed) return;
+      cfgRevealed = true;
+      document.body.classList.add('cfg-ready');
+    }
+    // Instant repeat loads: apply last known config before the network answers
+    try {
+      const cachedCfg = localStorage.getItem('mostafa_site_cfg');
+      if (cachedCfg) {
+        const c = JSON.parse(cachedCfg);
+        appData = Object.assign({}, defaultData, c, {
+          socials: Object.assign({}, defaultData.socials, c.socials || {}),
+          socialsOn: Object.assign({}, defaultData.socialsOn, c.socialsOn || {})
+        });
+        renderApp();
+        revealContent();
+      }
+    } catch (e) {}
+    // Fallback: never leave the page blank if the config cannot load
+    setTimeout(function() { renderApp(); revealContent(); }, 3500);
 
     function buildWaLink(v) {
       const d = (v || '').replace(/[^0-9]/g, '');
@@ -505,6 +544,9 @@
       if (appData.avatar) {
         document.getElementById('person-img').src = appData.avatar;
       }
+      if (appData.photo2) {
+        document.getElementById('photo2-card-img').src = appData.photo2;
+      }
 
       const marqueeHTML = (appData.marquee || '').split('•').map(item => `
         <span class="flex items-center gap-3">
@@ -530,9 +572,12 @@
           socialsOn: Object.assign({}, defaultData.socialsOn, d.socialsOn || {})
         });
       }
+      try { localStorage.setItem('mostafa_site_cfg', JSON.stringify(appData)); } catch (e) {}
       renderApp();
+      revealContent();
     }, function(err) {
       renderApp();
+      revealContent();
     });
 
     // Visitor Counter (per device)
@@ -692,6 +737,7 @@
         subtext: appData.subtext,
         marquee: document.getElementById('edit-marquee').value,
         avatar: appData.avatar,
+        photo2: appData.photo2,
         socials: {
           wa: document.getElementById('edit-wa').value.trim(),
           tg: document.getElementById('edit-tg').value.trim(),
@@ -718,13 +764,24 @@
       };
 
       const avatarFile = document.getElementById('edit-avatar-file').files[0];
+      const photo2File = document.getElementById('edit-photo2-file').files[0];
+      const afterAvatar = function() {
+        if (photo2File) {
+          resizeImage(photo2File, function(dataUrl) {
+            data.photo2 = dataUrl;
+            publish();
+          });
+        } else {
+          publish();
+        }
+      };
       if (avatarFile) {
         resizeImage(avatarFile, function(dataUrl) {
           data.avatar = dataUrl;
-          publish();
+          afterAvatar();
         });
       } else {
-        publish();
+        afterAvatar();
       }
     }
   </script>
