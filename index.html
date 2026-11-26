@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مصطفى العمروسي</title>
+  <link rel="icon" href="https://mostaf3m.web.app/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://mostaf3m.web.app/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://mostaf3m.web.app/favicon-192.png">
+  <link rel="apple-touch-icon" href="https://mostaf3m.web.app/apple-touch-icon.png">
+  <link rel="manifest" href="https://mostaf3m.web.app/site.webmanifest">
+  <meta name="theme-color" content="#0d0608">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"مصطفى العمروسي","url":"https://mostaf3m.web.app/","image":["https://mostaf3m.web.app/og.jpg","https://mostaf3m.web.app/photo2.jpg"]}</script>
+
   <meta name="description" content="مصطفى العمروسي">
   <meta name="author" content="مصطفى العمروسي">
   <link rel="canonical" href="https://mostaf3m.web.app/">
@@ -273,14 +281,6 @@
 
   </main>
 
-  <!-- Photo Gallery: مصطفى العمروسي -->
-  <section id="gallery-section" class="hidden relative py-16 px-6 border-t border-white/5">
-    <div class="max-w-5xl mx-auto text-center">
-      <h2 class="text-3xl sm:text-4xl font-black text-white mb-2">صور <span class="text-brandRed">مصطفى العمروسي</span></h2>
-      <p class="text-sm text-gray-400 mb-10">معرض الصور الشخصية</p>
-      <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
-    </div>
-  </section>
 
   <!-- Footer -->
   <footer class="py-6 text-center text-xs text-gray-500 font-medium">
@@ -383,12 +383,6 @@
         <div>
           <label class="block text-xs font-bold text-gray-300 mb-1">صورة شخصية جديدة (رفع ملف)</label>
           <input type="file" id="edit-avatar-file" accept="image/*" class="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-xs text-white">
-        </div>
-        <div class="border border-white/10 rounded-xl p-3 space-y-2">
-          <label class="block text-xs font-bold text-gray-300">معرض الصور (يظهر لكل الزوار)</label>
-          <input type="file" id="gallery-add-file" accept="image/*" multiple class="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-xs text-white">
-          <div id="gallery-admin-list" class="space-y-2"></div>
-          <p id="gallery-status" class="text-[11px] text-gray-500"></p>
         </div>
 
         <div>
@@ -587,94 +581,6 @@
       revealContent();
     });
 
-    // Photo gallery (live for every visitor, cached for instant repeat loads)
-    let galleryData = [];
-    try {
-      const cachedGal = localStorage.getItem('mostafa_gallery_cfg');
-      if (cachedGal) { galleryData = JSON.parse(cachedGal) || []; renderGallery(); }
-    } catch (e) {}
-
-    function renderGallery() {
-      const sec = document.getElementById('gallery-section');
-      const grid = document.getElementById('gallery-grid');
-      if (!galleryData.length) { sec.classList.add('hidden'); grid.innerHTML=''; return; }
-      grid.innerHTML = galleryData.map(function(p, i) {
-        const alt = 'مصطفى العمروسي - صورة ' + (i + 1);
-        return '<div class="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 aspect-[3/4]">' +
-               '<img src="' + p.u + '" alt="' + alt + '" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"></div>';
-      }).join('');
-      sec.classList.remove('hidden');
-    }
-
-    db.collection('config').doc('gallery').onSnapshot(function(snap) {
-      if (snap.exists) {
-        const d = snap.data();
-        galleryData = Array.isArray(d.photos) ? d.photos : [];
-      } else {
-        galleryData = [];
-      }
-      try { localStorage.setItem('mostafa_gallery_cfg', JSON.stringify(galleryData)); } catch (e) {}
-      renderGallery();
-      renderGalleryAdmin();
-    }, function(err) {});
-
-    // Panel gallery management: add, remove, reorder (instant publish)
-    function saveGalleryDoc(msg) {
-      const st = document.getElementById('gallery-status');
-      db.collection('config').doc('gallery').set({ photos: galleryData }).then(function() {
-        if (st) st.innerText = msg || 'اتحفظ واتنشر فوراً';
-      }).catch(function(e) {
-        if (st) st.innerText = 'فشل الحفظ: ' + e.message;
-      });
-    }
-
-    function renderGalleryAdmin() {
-      const list = document.getElementById('gallery-admin-list');
-      if (!list) return;
-      if (!galleryData.length) { list.innerHTML = '<p class="text-[11px] text-gray-500">مفيش صور في المعرض لسه</p>'; return; }
-      list.innerHTML = galleryData.map(function(p, i) {
-        return '<div class="flex items-center gap-2 bg-black/40 rounded-lg p-1.5">' +
-          '<img src="' + p.u + '" alt="" class="w-10 h-12 object-cover rounded-md">' +
-          '<span class="text-[11px] text-gray-400 flex-1">صورة ' + (i + 1) + '</span>' +
-          '<button type="button" onclick="moveGalleryItem(' + i + ',-1)" class="px-2 py-1 text-xs bg-white/5 rounded hover:bg-white/10">↑</button>' +
-          '<button type="button" onclick="moveGalleryItem(' + i + ',1)" class="px-2 py-1 text-xs bg-white/5 rounded hover:bg-white/10">↓</button>' +
-          '<button type="button" onclick="delGalleryItem(' + i + ')" class="px-2 py-1 text-xs bg-red-500/20 text-red-300 rounded hover:bg-red-500/30">حذف</button>' +
-          '</div>';
-      }).join('');
-    }
-
-    function moveGalleryItem(i, dir) {
-      const j = i + dir;
-      if (j < 0 || j >= galleryData.length) return;
-      const t = galleryData[i]; galleryData[i] = galleryData[j]; galleryData[j] = t;
-      saveGalleryDoc('اتعاد الترتيب');
-    }
-
-    function delGalleryItem(i) {
-      galleryData.splice(i, 1);
-      saveGalleryDoc('اتحذفت');
-    }
-
-    function addGalleryFiles(input) {
-      const files = Array.from(input.files || []);
-      if (!files.length) return;
-      const st = document.getElementById('gallery-status');
-      if (galleryData.length + files.length > 8) { st.innerText = 'الحد الأقصى 8 صور في المعرض'; return; }
-      st.innerText = 'بيترفع...';
-      let done = 0;
-      files.forEach(function(f) {
-        resizeImage(f, function(dataUrl) {
-          galleryData.push({ u: dataUrl });
-          done++;
-          if (done === files.length) {
-            input.value = '';
-            saveGalleryDoc('اتضافت واتنشرت فوراً');
-          }
-        }, 600);
-      });
-    }
-
-    document.getElementById('gallery-add-file').addEventListener('change', function() { addGalleryFiles(this); });
 
     // Visitor Counter (per device)
     let visits = parseInt(localStorage.getItem('mostafa_visits_count') || '0') + 1;
@@ -748,7 +654,6 @@
     document.getElementById('sasa-qr-btn').addEventListener('click', openQrModal);
 
     function fillAdminForm() {
-      renderGalleryAdmin();
       document.getElementById('edit-name').value = appData.name;
       document.getElementById('edit-bg-text').value = appData.bgText || "MOSTAFA";
       document.getElementById('edit-tagline').value = appData.tagline;
