@@ -12,15 +12,17 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mostaf3m.web.app/">
   <meta property="og:locale" content="ar_EG">
-  <meta property="og:image" content="https://mostaf3m.web.app/og.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image" content="https://mostaf3m.web.app/photo2.jpg">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="1000">
   <meta property="og:image:alt" content="مصطفى العمروسي">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="مصطفى العمروسي | مطور ويب وأتمتة">
   <meta name="twitter:description" content="تطوير تطبيقات الويب، أتمتة البوتات، وتصميم الواجهات العصرية بأسلوب فخم وأداء عالي.">
-  <meta name="twitter:image" content="https://mostaf3m.web.app/og.jpg">
-  <meta property="og:image" content="https://mostaf3m.web.app/photo2.jpg">
+  <meta name="twitter:image" content="https://mostaf3m.web.app/photo2.jpg">
+  <meta property="og:image" content="https://mostaf3m.web.app/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="مصطفى العمروسي">
   <meta name="google-site-verification" content="RJK2a7v3mhPAvmxpH2tUQHhID5VKJ9yU2rkeO1iepHg">
 
@@ -224,8 +226,6 @@
             <!-- Bottom Gradient Shadow -->
             <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0d0608] via-[#0d0608]/70 to-transparent pointer-events-none"></div>
 
-            <!-- Second photo card -->
-            <img id="photo2-card-img" src="https://mostaf3m.web.app/photo2.jpg" alt="مصطفى العمروسي" class="absolute bottom-16 -left-2 sm:-left-5 w-20 sm:w-28 lg:w-32 rounded-xl border-4 border-white/90 shadow-2xl -rotate-6 pointer-events-none select-none">
 
             <div class="absolute bottom-2 text-center pointer-events-none">
               <h1 id="bg-hero-title" class="giant-text uppercase tracking-tighter">
@@ -272,6 +272,15 @@
     </div>
 
   </main>
+
+  <!-- Photo Gallery: مصطفى العمروسي -->
+  <section id="gallery-section" class="hidden relative py-16 px-6 border-t border-white/5">
+    <div class="max-w-5xl mx-auto text-center">
+      <h2 class="text-3xl sm:text-4xl font-black text-white mb-2">صور <span class="text-brandRed">مصطفى العمروسي</span></h2>
+      <p class="text-sm text-gray-400 mb-10">معرض الصور الشخصية</p>
+      <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </div>
+  </section>
 
   <!-- Footer -->
   <footer class="py-6 text-center text-xs text-gray-500 font-medium">
@@ -375,9 +384,11 @@
           <label class="block text-xs font-bold text-gray-300 mb-1">صورة شخصية جديدة (رفع ملف)</label>
           <input type="file" id="edit-avatar-file" accept="image/*" class="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-xs text-white">
         </div>
-        <div>
-          <label class="block text-xs font-bold text-gray-300 mb-1">الصورة التانية (الكارت الصغير جنب الرئيسية)</label>
-          <input type="file" id="edit-photo2-file" accept="image/*" class="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-xs text-white">
+        <div class="border border-white/10 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-bold text-gray-300">معرض الصور (يظهر لكل الزوار)</label>
+          <input type="file" id="gallery-add-file" accept="image/*" multiple class="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-xs text-white">
+          <div id="gallery-admin-list" class="space-y-2"></div>
+          <p id="gallery-status" class="text-[11px] text-gray-500"></p>
         </div>
 
         <div>
@@ -467,7 +478,6 @@
       subtext: "تطوير تطبيقات الويب، أتمتة البوتات، وتصميم الواجهات العصرية بأسلوب فخم وأداء عالي.",
       marquee: "تطوير الويب • الأتمتة • تصميم الواجهات • بوتات تليجرام • Full-Stack • Python Automation",
       avatar: "",
-      photo2: "https://mostaf3m.web.app/photo2.jpg",
       socials: {
         wa: "",
         tg: "https://t.me/",
@@ -544,9 +554,6 @@
       if (appData.avatar) {
         document.getElementById('person-img').src = appData.avatar;
       }
-      if (appData.photo2) {
-        document.getElementById('photo2-card-img').src = appData.photo2;
-      }
 
       const marqueeHTML = (appData.marquee || '').split('•').map(item => `
         <span class="flex items-center gap-3">
@@ -579,6 +586,95 @@
       renderApp();
       revealContent();
     });
+
+    // Photo gallery (live for every visitor, cached for instant repeat loads)
+    let galleryData = [];
+    try {
+      const cachedGal = localStorage.getItem('mostafa_gallery_cfg');
+      if (cachedGal) { galleryData = JSON.parse(cachedGal) || []; renderGallery(); }
+    } catch (e) {}
+
+    function renderGallery() {
+      const sec = document.getElementById('gallery-section');
+      const grid = document.getElementById('gallery-grid');
+      if (!galleryData.length) { sec.classList.add('hidden'); grid.innerHTML=''; return; }
+      grid.innerHTML = galleryData.map(function(p, i) {
+        const alt = 'مصطفى العمروسي - صورة ' + (i + 1);
+        return '<div class="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 aspect-[3/4]">' +
+               '<img src="' + p.u + '" alt="' + alt + '" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"></div>';
+      }).join('');
+      sec.classList.remove('hidden');
+    }
+
+    db.collection('config').doc('gallery').onSnapshot(function(snap) {
+      if (snap.exists) {
+        const d = snap.data();
+        galleryData = Array.isArray(d.photos) ? d.photos : [];
+      } else {
+        galleryData = [];
+      }
+      try { localStorage.setItem('mostafa_gallery_cfg', JSON.stringify(galleryData)); } catch (e) {}
+      renderGallery();
+      renderGalleryAdmin();
+    }, function(err) {});
+
+    // Panel gallery management: add, remove, reorder (instant publish)
+    function saveGalleryDoc(msg) {
+      const st = document.getElementById('gallery-status');
+      db.collection('config').doc('gallery').set({ photos: galleryData }).then(function() {
+        if (st) st.innerText = msg || 'اتحفظ واتنشر فوراً';
+      }).catch(function(e) {
+        if (st) st.innerText = 'فشل الحفظ: ' + e.message;
+      });
+    }
+
+    function renderGalleryAdmin() {
+      const list = document.getElementById('gallery-admin-list');
+      if (!list) return;
+      if (!galleryData.length) { list.innerHTML = '<p class="text-[11px] text-gray-500">مفيش صور في المعرض لسه</p>'; return; }
+      list.innerHTML = galleryData.map(function(p, i) {
+        return '<div class="flex items-center gap-2 bg-black/40 rounded-lg p-1.5">' +
+          '<img src="' + p.u + '" alt="" class="w-10 h-12 object-cover rounded-md">' +
+          '<span class="text-[11px] text-gray-400 flex-1">صورة ' + (i + 1) + '</span>' +
+          '<button type="button" onclick="moveGalleryItem(' + i + ',-1)" class="px-2 py-1 text-xs bg-white/5 rounded hover:bg-white/10">↑</button>' +
+          '<button type="button" onclick="moveGalleryItem(' + i + ',1)" class="px-2 py-1 text-xs bg-white/5 rounded hover:bg-white/10">↓</button>' +
+          '<button type="button" onclick="delGalleryItem(' + i + ')" class="px-2 py-1 text-xs bg-red-500/20 text-red-300 rounded hover:bg-red-500/30">حذف</button>' +
+          '</div>';
+      }).join('');
+    }
+
+    function moveGalleryItem(i, dir) {
+      const j = i + dir;
+      if (j < 0 || j >= galleryData.length) return;
+      const t = galleryData[i]; galleryData[i] = galleryData[j]; galleryData[j] = t;
+      saveGalleryDoc('اتعاد الترتيب');
+    }
+
+    function delGalleryItem(i) {
+      galleryData.splice(i, 1);
+      saveGalleryDoc('اتحذفت');
+    }
+
+    function addGalleryFiles(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const st = document.getElementById('gallery-status');
+      if (galleryData.length + files.length > 8) { st.innerText = 'الحد الأقصى 8 صور في المعرض'; return; }
+      st.innerText = 'بيترفع...';
+      let done = 0;
+      files.forEach(function(f) {
+        resizeImage(f, function(dataUrl) {
+          galleryData.push({ u: dataUrl });
+          done++;
+          if (done === files.length) {
+            input.value = '';
+            saveGalleryDoc('اتضافت واتنشرت فوراً');
+          }
+        }, 600);
+      });
+    }
+
+    document.getElementById('gallery-add-file').addEventListener('change', function() { addGalleryFiles(this); });
 
     // Visitor Counter (per device)
     let visits = parseInt(localStorage.getItem('mostafa_visits_count') || '0') + 1;
@@ -652,6 +748,7 @@
     document.getElementById('sasa-qr-btn').addEventListener('click', openQrModal);
 
     function fillAdminForm() {
+      renderGalleryAdmin();
       document.getElementById('edit-name').value = appData.name;
       document.getElementById('edit-bg-text').value = appData.bgText || "MOSTAFA";
       document.getElementById('edit-tagline').value = appData.tagline;
@@ -703,12 +800,12 @@
     }
 
     // Resize uploaded photo so it fits in Firestore
-    function resizeImage(file, cb) {
+    function resizeImage(file, cb, startMax) {
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          let maxDim = 800, quality = 0.85, out = '';
+          let maxDim = startMax || 800, quality = 0.85, out = '';
           for (let attempt = 0; attempt < 4; attempt++) {
             const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
             const w = Math.round(img.width * scale);
@@ -737,7 +834,6 @@
         subtext: appData.subtext,
         marquee: document.getElementById('edit-marquee').value,
         avatar: appData.avatar,
-        photo2: appData.photo2,
         socials: {
           wa: document.getElementById('edit-wa').value.trim(),
           tg: document.getElementById('edit-tg').value.trim(),
@@ -764,24 +860,13 @@
       };
 
       const avatarFile = document.getElementById('edit-avatar-file').files[0];
-      const photo2File = document.getElementById('edit-photo2-file').files[0];
-      const afterAvatar = function() {
-        if (photo2File) {
-          resizeImage(photo2File, function(dataUrl) {
-            data.photo2 = dataUrl;
-            publish();
-          });
-        } else {
-          publish();
-        }
-      };
       if (avatarFile) {
         resizeImage(avatarFile, function(dataUrl) {
           data.avatar = dataUrl;
-          afterAvatar();
+          publish();
         });
       } else {
-        afterAvatar();
+        publish();
       }
     }
   </script>
