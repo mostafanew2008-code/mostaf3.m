@@ -243,7 +243,7 @@
     </div>
 
     <!-- Red Banner Marquee Ticker -->
-    <div class="until-ready w-full bg-gradient-to-r from-brandDarkRed via-brandRed to-brandDarkRed py-3.5 shadow-2xl border-y border-red-500/30 -rotate-1 scale-105 my-4">
+    <div id="marquee-bar" class="until-ready hidden w-full bg-gradient-to-r from-brandDarkRed via-brandRed to-brandDarkRed py-3.5 shadow-2xl border-y border-red-500/30 -rotate-1 scale-105 my-4">
       <div class="marquee-container">
         <div class="marquee-content font-black text-sm tracking-widest text-white uppercase" id="marquee-text-container"></div>
         <div class="marquee-content font-black text-sm tracking-widest text-white uppercase" id="marquee-text-container-dup" aria-hidden="true"></div>
@@ -529,6 +529,8 @@
 
       document.getElementById('marquee-text-container').innerHTML = marqueeHTML;
       document.getElementById('marquee-text-container-dup').innerHTML = marqueeHTML;
+      const bar = document.getElementById('marquee-bar');
+      if ((appData.marquee || '').trim()) { bar.classList.remove('hidden'); } else { bar.classList.add('hidden'); }
 
       renderSocialLinks();
     }
