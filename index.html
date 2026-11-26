@@ -138,7 +138,7 @@
       </div>
 
       <!-- Right Action -->
-      <div class="text-xs text-brandRed font-bold px-3 py-1 bg-brandRed/10 rounded-full border border-brandRed/20">
+      <div onclick="openQrModal()" class="text-xs text-brandRed font-bold px-3 py-1 bg-brandRed/10 rounded-full border border-brandRed/20 cursor-pointer hover:bg-brandRed/20 transition-colors select-none" title="اضغط لعرض QR الموقع">
         S A S A
       </div>
 
@@ -269,12 +269,26 @@
         <i class="fas fa-shield-halved"></i>
       </div>
       <h3 class="text-base font-bold text-white">تسجيل دخول الأدمن السري</h3>
-      <input type="password" id="admin-password-input" placeholder="كلمة السر (افتراضي: SASA01001265263)" class="w-full bg-black/50 border border-white/15 rounded-xl px-4 py-3 text-sm text-center text-white focus:outline-none focus:border-brandRed">
+      <input type="password" id="admin-password-input" placeholder="كلمة السر" class="w-full bg-black/50 border border-white/15 rounded-xl px-4 py-3 text-sm text-center text-white focus:outline-none focus:border-brandRed">
       
       <div class="flex gap-2">
         <button onclick="verifyAdminPass()" class="btn-red flex-1 py-2.5 rounded-xl text-xs font-bold text-white">دخول</button>
         <button onclick="closeAdminAuthModal()" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-gray-400 hover:text-white">إلغاء</button>
       </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qr-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden opacity-0 transition-all duration-300" onclick="if(event.target===this)closeQrModal()">
+    <div class="glass-modal w-full max-w-xs rounded-3xl p-6 space-y-5 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-brandRed/20 border border-brandRed/40 mx-auto flex items-center justify-center text-brandRed text-xl">
+        <i class="fas fa-qrcode"></i>
+      </div>
+      <h3 class="text-base font-bold text-white">امسح الكود لفتح الموقع</h3>
+      <div class="bg-white rounded-2xl p-3 mx-auto w-fit shadow-lg">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABf0lEQVR42u2awW7DMAxDif3/P6trYlGUo7ZBsduYoIab+PRgUZQcxJ0LXuVV367CeR2T5xDHAH3zgzvXf1iFBJu8fifHg+cfvjGvxmuxOcbChHpjXiOvNTmJmdcnXpGRaF539CvDMShi1q+R15oMt/PjwKs7kAxQqCExrx6PZzBiH4jMvLrep+FiclwPlu6b16ZfpVcp/erIzKvr1wJTJkz2Gpwfp/yYxVDs5REcj1degaq7lwPLGDWvmRfVKlrCXPJvXp2X2HrUr6pv89p5VVOihD5y45nX7lfZJEST+8RoXpd41N5X71ZY70d/T/FiJVTVpXm1ehtZ/YhZhRoy89p5pZVvtp8+1rz2+pEdMLVemSXNa68fe/+ZTR77+1nvucHU1QtO82r6Jf2usl956GFeQ38CPPhQTjSw5tX9vZ4IAXK67Xpo1i9mw1Yfkad5Dby0NQ2EHHWb17i/aPUZhz7ffqNf8glTAXP9+DI/lsuXnoX7hS/9l78c9Ko/X/UApOs89tkBmJMAAAAASUVORK5CYII=" alt="QR code for the site" class="w-48 h-48 sm:w-56 sm:h-56">
+      </div>
+      <button onclick="closeQrModal()" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-gray-400 hover:text-white">إغلاق</button>
     </div>
   </div>
 
@@ -512,6 +526,18 @@
 
     function closeAdminAuthModal() {
       const modal = document.getElementById('admin-auth-modal');
+      modal.classList.add('opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 300);
+    }
+
+    function openQrModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qr-modal');
       modal.classList.add('opacity-0');
       setTimeout(() => modal.classList.add('hidden'), 300);
     }
