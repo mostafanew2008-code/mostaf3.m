@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="https://mostaf3m.web.app/apple-touch-icon.png">
   <link rel="manifest" href="https://mostaf3m.web.app/site.webmanifest">
   <meta name="theme-color" content="#0d0608">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"مصطفى العمروسي","url":"https://mostaf3m.web.app/","image":["https://mostaf3m.web.app/og.jpg","https://mostaf3m.web.app/photo2.jpg","https://mostaf3m.web.app/photo3.jpg","https://mostaf3m.web.app/photo4.jpg"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"مصطفى العمروسي","url":"https://mostaf3m.web.app/","image":["https://mostaf3m.web.app/og.jpg","https://mostaf3m.web.app/photo2.jpg","https://mostaf3m.web.app/photo3.jpg","https://mostaf3m.web.app/photo4.jpg","https://mostaf3m.web.app/photo5.jpg"]}</script>
 
   <meta name="description" content="مصطفى العمروسي">
   <meta name="author" content="مصطفى العمروسي">
@@ -84,12 +84,11 @@
 
 
     /* No flash of default content: hero photo + text stay hidden until config loads */
-    #person-img, #hero-tagline, #hero-subtext, #bg-hero-title, #nav-brand-name {
+    .until-ready {
       opacity: 0;
       transition: opacity 0.6s ease;
     }
-    body.cfg-ready #person-img, body.cfg-ready #hero-tagline, body.cfg-ready #hero-subtext,
-    body.cfg-ready #bg-hero-title, body.cfg-ready #nav-brand-name {
+    body.cfg-ready .until-ready {
       opacity: 1;
     }
 
@@ -170,7 +169,7 @@
       <!-- Brand Logo / Name (اضغط 3 مرات لفتح لوحة التحكم) -->
       <a href="#" id="hidden-admin-trigger-logo" class="flex items-center gap-2 text-xl font-black tracking-tight text-white cursor-pointer select-none">
         <span class="w-8 h-8 rounded-full bg-brandRed flex items-center justify-center text-xs font-serif font-black shadow-lg">M</span>
-        <span id="nav-brand-name">Mostafa</span>
+        <span id="nav-brand-name" class="until-ready">مصطفى العمروسي</span>
       </a>
 
       <!-- Center Links -->
@@ -205,13 +204,9 @@
             <span>متاح للمشاريع الجديدة والعمل الحر</span>
           </div>
 
-          <h2 id="hero-tagline" class="text-2xl sm:text-3xl font-black text-white leading-tight">
-            أبني تجارب ويب واستخدام رقمية متكاملة تجعل فكرتك مميزة.
-          </h2>
+          <h2 id="hero-tagline" class="until-ready text-2xl sm:text-3xl font-black text-white leading-tight"></h2>
 
-          <p id="hero-subtext" class="text-sm text-gray-400 leading-relaxed max-w-md mx-auto lg:mx-0">
-            تطوير تطبيقات الويب، أتمتة البوتات، وتصميم الواجهات العصرية بأسلوب فخم وأداء عالي.
-          </p>
+          <p id="hero-subtext" class="until-ready text-sm text-gray-400 leading-relaxed max-w-md mx-auto lg:mx-0"></p>
 
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-4">
             <button onclick="openContactModal()" class="btn-red px-8 py-4 rounded-full font-bold text-base text-white flex items-center justify-center gap-3 w-full sm:w-auto shadow-xl">
@@ -227,52 +222,28 @@
 
             <!-- Person Image Element -->
             <img id="person-img"
-                 src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80"
+                 src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
                  alt="مصطفى العمروسي"
-                 class="h-full w-full object-cover object-top filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.9)] transition-all duration-300 rounded-3xl lg:rounded-none">
+                 class="until-ready h-full w-full object-cover object-top filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.9)] transition-all duration-300 rounded-3xl lg:rounded-none">
 
             <!-- Bottom Gradient Shadow -->
             <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0d0608] via-[#0d0608]/70 to-transparent pointer-events-none"></div>
 
 
             <div class="absolute bottom-2 text-center pointer-events-none">
-              <h1 id="bg-hero-title" class="giant-text uppercase tracking-tighter">
-                MOSTAFA
-              </h1>
+              <h1 id="bg-hero-title" class="until-ready giant-text uppercase tracking-tighter"></h1>
             </div>
 
           </div>
         </div>
 
-        <!-- Right Side Quick Links / Specs -->
-        <div class="lg:col-span-4 space-y-4 order-3 text-center lg:text-left">
-          <div class="glass-nav p-5 rounded-2xl space-y-3 border border-white/5 text-right">
-            <div class="flex items-center gap-3 text-brandRed text-sm font-bold">
-              <i class="fas fa-code text-base"></i>
-              <span>تطوير وتصميم المواقع</span>
-            </div>
-            <p class="text-xs text-gray-400 leading-relaxed">
-              بناء مواقع فائقة السرعة مع تجربة مستخدم فريدة وتجاوب كامل مع الموبايل.
-            </p>
-          </div>
-
-          <div class="glass-nav p-5 rounded-2xl space-y-3 border border-white/5 text-right">
-            <div class="flex items-center gap-3 text-brandRed text-sm font-bold">
-              <i class="fas fa-robot text-base"></i>
-              <span>الأتمتة وبوتات تليجرام</span>
-            </div>
-            <p class="text-xs text-gray-400 leading-relaxed">
-              تطوير أنظمة وخدمات أتمتة ذكية وسكربتات Python احترافية.
-            </p>
-          </div>
-        </div>
 
       </div>
 
     </div>
 
     <!-- Red Banner Marquee Ticker -->
-    <div class="w-full bg-gradient-to-r from-brandDarkRed via-brandRed to-brandDarkRed py-3.5 shadow-2xl border-y border-red-500/30 -rotate-1 scale-105 my-4">
+    <div class="until-ready w-full bg-gradient-to-r from-brandDarkRed via-brandRed to-brandDarkRed py-3.5 shadow-2xl border-y border-red-500/30 -rotate-1 scale-105 my-4">
       <div class="marquee-container">
         <div class="marquee-content font-black text-sm tracking-widest text-white uppercase" id="marquee-text-container"></div>
         <div class="marquee-content font-black text-sm tracking-widest text-white uppercase" id="marquee-text-container-dup" aria-hidden="true"></div>
@@ -283,7 +254,7 @@
 
 
   <!-- Footer -->
-  <footer class="py-6 text-center text-xs text-gray-500 font-medium">
+  <footer class="until-ready py-6 text-center text-xs text-gray-500 font-medium">
     © 2026 مصطفى العمروسي. جميع الحقوق محفوظة.
   </footer>
 
@@ -466,11 +437,11 @@
     const db = firebase.firestore();
 
     const defaultData = {
-      name: "Mostafa",
-      bgText: "M O S T A F A",
-      tagline: "أبني تجارب ويب واستخدام رقمية متكاملة تجعل فكرتك مميزة.",
-      subtext: "تطوير تطبيقات الويب، أتمتة البوتات، وتصميم الواجهات العصرية بأسلوب فخم وأداء عالي.",
-      marquee: "تطوير الويب • الأتمتة • تصميم الواجهات • بوتات تليجرام • Full-Stack • Python Automation",
+      name: "مصطفى العمروسي",
+      bgText: "مصطفى العمروسي",
+      tagline: "",
+      subtext: "",
+      marquee: "",
       avatar: "",
       socials: {
         wa: "",
@@ -539,7 +510,7 @@
 
       const titleElements = document.querySelectorAll('#bg-hero-title');
       titleElements.forEach(el => {
-        el.innerText = appData.bgText || "MOSTAFA";
+        el.innerText = appData.bgText || "مصطفى العمروسي";
       });
 
       document.getElementById('hero-tagline').innerText = appData.tagline;
@@ -561,8 +532,6 @@
 
       renderSocialLinks();
     }
-
-    renderApp();
 
     // Live shared config: every visitor sees panel edits instantly
     db.collection('config').doc('site').onSnapshot(function(snap) {
@@ -655,7 +624,7 @@
 
     function fillAdminForm() {
       document.getElementById('edit-name').value = appData.name;
-      document.getElementById('edit-bg-text').value = appData.bgText || "MOSTAFA";
+      document.getElementById('edit-bg-text').value = appData.bgText || '';
       document.getElementById('edit-tagline').value = appData.tagline;
       document.getElementById('edit-marquee').value = appData.marquee;
       document.getElementById('edit-wa').value = appData.socials.wa || '';
