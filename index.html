@@ -324,14 +324,23 @@
       </div>
 
       <!-- Stats Box -->
-      <div class="glass-nav p-4 rounded-2xl flex items-center justify-between border border-white/10">
-        <div>
-          <span class="text-xs text-gray-400">زيارات هذا الجهاز</span>
-          <h2 id="visit-counter" class="text-3xl font-black text-brandRed">0</h2>
-        </div>
-        <button onclick="resetVisits()" class="px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold hover:bg-red-500/30">
-          تصفير العداد
+      <div class="glass-nav p-4 rounded-2xl border border-white/10">
+        <button onclick="toggleVisitsView()" class="w-full text-center group cursor-pointer">
+          <span class="text-xs text-gray-400 block">إجمالي زيارات الموقع</span>
+          <h2 id="total-visits" class="text-3xl font-black text-brandRed">…</h2>
+          <span class="text-[10px] text-gray-500 group-hover:text-gray-300 transition-colors" id="visits-toggle-hint">اضغط على العدد لعرض التفاصيل ▾</span>
         </button>
+        <div id="visits-detail" class="hidden mt-3 space-y-3 border-t border-white/10 pt-3">
+          <span class="text-xs font-bold text-gray-300">الزيارات (الوقت - الجهاز - الدولة والمدينة):</span>
+          <div id="recent-visits" class="mt-2 space-y-1 text-[11px] text-gray-300 max-h-48 overflow-y-auto"></div>
+          <p class="text-[10px] text-gray-500 mt-2">الدولة والمدينة تقديرية من عنوان الـ IP وممكن تكون غير دقيقة مع VPN أو شبكات الموبايل. مفيش طريقة لمعرفة هوية الزائر الشخصية.</p>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-400">زيارات من جهازك ده: <span id="visit-counter" class="font-bold text-white">0</span></span>
+            <button onclick="resetVisits()" class="px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold hover:bg-red-500/30">
+              تصفير عداد جهازك
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Admin Form Inputs -->
@@ -558,9 +567,55 @@
     localStorage.setItem('mostafa_visits_count', visits);
     document.getElementById('visit-counter').innerText = visits;
 
+    // ---- Global visit counter + anonymous geo log (once per session) ----
+    try {
+      if (!sessionStorage.getItem('mostafa_counted')) {
+        sessionStorage.setItem('mostafa_counted', '1');
+        db.collection('config').doc('stats').set(
+          { visits: firebase.firestore.FieldValue.increment(1) }, { merge: true }
+        ).catch(function() {});
+        function deviceLabel() {
+          const ua = navigator.userAgent;
+          let os = 'كمبيوتر';
+          if (/iPhone|iPad/.test(ua)) os = 'آيفون';
+          else if (/Android/.test(ua)) os = 'أندرويد';
+          else if (/Windows/.test(ua)) os = 'ويندوز';
+          else if (/Macintosh/.test(ua)) os = 'ماك';
+          let br = '';
+          if (/Edg\//.test(ua)) br = 'Edge';
+          else if (/Firefox\//.test(ua)) br = 'Firefox';
+          else if (/Chrome\//.test(ua)) br = 'Chrome';
+          else if (/Safari\//.test(ua)) br = 'Safari';
+          return os + (br ? ' - ' + br : '');
+        }
+        const dev = deviceLabel();
+        fetch('https://ipwho.is/').then(function(r) { return r.json(); }).then(function(geo) {
+          db.collection('visits').add({
+            ts: firebase.firestore.FieldValue.serverTimestamp(),
+            country: (geo && geo.success !== false && geo.country) ? geo.country : '',
+            city: (geo && geo.success !== false && geo.city) ? geo.city : '',
+            device: dev,
+            page: location.pathname
+          }).catch(function() {});
+        }).catch(function() {
+          db.collection('visits').add({
+            ts: firebase.firestore.FieldValue.serverTimestamp(),
+            country: '', city: '', device: dev, page: location.pathname
+          }).catch(function() {});
+        });
+      }
+    } catch (e) {}
+
     function resetVisits() {
       localStorage.setItem('mostafa_visits_count', '0');
       document.getElementById('visit-counter').innerText = '0';
+    }
+
+    function toggleVisitsView() {
+      const d = document.getElementById('visits-detail');
+      const h = document.getElementById('visits-toggle-hint');
+      d.classList.toggle('hidden');
+      h.innerText = d.classList.contains('hidden') ? 'اضغط على العدد لعرض التفاصيل ▾' : 'اضغط للإخفاء ▴';
     }
 
     // Modal Handlers
@@ -625,6 +680,26 @@
     document.getElementById('sasa-qr-btn').addEventListener('click', openQrModal);
 
     function fillAdminForm() {
+      db.collection('config').doc('stats').onSnapshot(function(snap) {
+        document.getElementById('total-visits').innerText = (snap.exists && snap.data().visits) || 0;
+      });
+      db.collection('visits').orderBy('ts', 'desc').limit(30).onSnapshot(function(qs) {
+        const box = document.getElementById('recent-visits');
+        if (!box) return;
+        if (qs.empty) { box.innerHTML = '<div>لا توجد زيارات مسجلة بعد.</div>'; return; }
+        const rows = [];
+        qs.forEach(function(d) {
+          const v = d.data();
+          const when = v.ts && v.ts.toDate ? v.ts.toDate().toLocaleString('ar-EG') : '...';
+          const where = (v.country || 'غير معروف') + (v.city ? ' - ' + v.city : '');
+          const dev = v.device ? v.device + ' · ' : '';
+          rows.push('<div class="flex justify-between gap-2 border-b border-white/5 pb-1"><span>' + when + '</span><span class="font-bold text-white">' + dev + where + '</span></div>');
+        });
+        box.innerHTML = rows.join('');
+      }, function() {
+        const box = document.getElementById('recent-visits');
+        if (box) box.innerHTML = '<div>تعذر تحميل الزيارات.</div>';
+      });
       document.getElementById('edit-name').value = appData.name;
       document.getElementById('edit-bg-text').value = appData.bgText || '';
       document.getElementById('edit-tagline').value = appData.tagline;
